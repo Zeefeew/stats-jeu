@@ -1,0 +1,4 @@
+site/stats.enc
+node_modules/
+*.key
+.env

@@ -1,0 +1,270 @@
+{
+ "univers": 10266593092,
+ "nom": "FNAF: The Next Level",
+ "niveaux": [
+  {
+   "nom": "Niveau 1",
+   "titre": "La pizzeria",
+   "monstre": "Freddy",
+   "etapes": [
+    "3 fusibles trouvés",
+    "Courant rétabli",
+    "Tablette rechargée",
+    "Coffre ouvert",
+    "3 verrous ouverts",
+    "Planches arrachées",
+    "Fusible de la porte",
+    "Code de la porte",
+    "Cadenas ouvert",
+    "Badge passé"
+   ],
+   "succes": [
+    {
+     "id": "repere50",
+     "nom": "Sa cible préférée",
+     "palier": "argent"
+    },
+    {
+     "id": "evasion30",
+     "nom": "Insaisissable",
+     "palier": "or"
+    },
+    {
+     "id": "poursuite120",
+     "nom": "Cardio",
+     "palier": "or"
+    },
+    {
+     "id": "dos10",
+     "nom": "Dans son dos",
+     "palier": "argent"
+    },
+    {
+     "id": "piege15",
+     "nom": "Regarde où tu marches",
+     "palier": "bronze"
+    },
+    {
+     "id": "mort25",
+     "nom": "Habitué du cimetière",
+     "palier": "bronze"
+    },
+    {
+     "id": "souffle10",
+     "nom": "Retiens ton souffle",
+     "palier": "argent"
+    },
+    {
+     "id": "cache900",
+     "nom": "Locataire",
+     "palier": "bronze"
+    },
+    {
+     "id": "fantome20",
+     "nom": "Fantôme",
+     "palier": "or"
+    },
+    {
+     "id": "planche200",
+     "nom": "Maître menuisier",
+     "palier": "argent"
+    },
+    {
+     "id": "portes5",
+     "nom": "Forteresse",
+     "palier": "or"
+    },
+    {
+     "id": "defoncee15",
+     "nom": "La facture sera salée",
+     "palier": "argent"
+    },
+    {
+     "id": "evade",
+     "nom": "L'air libre",
+     "palier": "argent"
+    },
+    {
+     "id": "evade_net",
+     "nom": "Pas une égratignure",
+     "palier": "or"
+    },
+    {
+     "id": "evade_nuit",
+     "nom": "Avant l'aube",
+     "palier": "or"
+    },
+    {
+     "id": "temps5h",
+     "nom": "Employé du mois",
+     "palier": "argent"
+    },
+    {
+     "id": "temps15h",
+     "nom": "Tu habites ici ?",
+     "palier": "or"
+    },
+    {
+     "id": "jours5",
+     "nom": "FNAF: The Next Level",
+     "palier": "bronze"
+    },
+    {
+     "id": "marche10",
+     "nom": "Ronde de nuit",
+     "palier": "argent"
+    },
+    {
+     "id": "nuit",
+     "nom": "Insomniaque",
+     "palier": "bronze"
+    },
+    {
+     "id": "fan",
+     "nom": "Fan club",
+     "palier": "bronze"
+    },
+    {
+     "id": "marionnette",
+     "nom": "Elle te regarde",
+     "palier": "bronze"
+    },
+    {
+     "id": "statue5",
+     "nom": "Animatronique",
+     "palier": "argent"
+    },
+    {
+     "id": "tout",
+     "nom": "Le roi de Jsp",
+     "palier": "platine"
+    }
+   ]
+  },
+  {
+   "nom": "Niveau 2",
+   "titre": "Le bunker",
+   "monstre": "Bonnie",
+   "etapes": [
+    "Porte du sas trouvée",
+    "Courant rétabli",
+    "Planches arrachées",
+    "Vapeur coupée",
+    "Verrou ouvert",
+    "Porte condamnée démontée",
+    "Volant trouvé",
+    "Volant remonté",
+    "Relais 1",
+    "Relais 2",
+    "Tous les relais"
+   ],
+   "succes": [
+    {
+     "id": "b2_attrape10",
+     "nom": "Jouet cassé",
+     "palier": "bronze"
+    },
+    {
+     "id": "b2_filme10",
+     "nom": "Souris, tu es filmé",
+     "palier": "argent"
+    },
+    {
+     "id": "b2_seme3",
+     "nom": "Le lapin et la tortue",
+     "palier": "argent"
+    },
+    {
+     "id": "b2_glisse",
+     "nom": "Ça glisse, mais ça passe",
+     "palier": "or"
+    },
+    {
+     "id": "b2_courant",
+     "nom": "Que la lumière soit",
+     "palier": "bronze"
+    },
+    {
+     "id": "b2_vanne",
+     "nom": "Le tour de main",
+     "palier": "bronze"
+    },
+    {
+     "id": "b2_flaque10",
+     "nom": "Patinage artistique",
+     "palier": "bronze"
+    },
+    {
+     "id": "b2_vannes25",
+     "nom": "Plombier de nuit",
+     "palier": "argent"
+    },
+    {
+     "id": "b2_noir",
+     "nom": "Nyctalope",
+     "palier": "argent"
+    },
+    {
+     "id": "b2_silence",
+     "nom": "Pas de loup",
+     "palier": "or"
+    },
+    {
+     "id": "b2_relais",
+     "nom": "Passe-moi le relais",
+     "palier": "bronze"
+    },
+    {
+     "id": "b2_quatre",
+     "nom": "On ne laisse personne",
+     "palier": "or"
+    },
+    {
+     "id": "b2_evade",
+     "nom": "À toute vapeur",
+     "palier": "argent"
+    },
+    {
+     "id": "b2_casier",
+     "nom": "Claustrophobe",
+     "palier": "or"
+    },
+    {
+     "id": "b2_vite",
+     "nom": "Contre la montre",
+     "palier": "or"
+    },
+    {
+     "id": "b2_solo",
+     "nom": "Seul contre la machine",
+     "palier": "or"
+    },
+    {
+     "id": "b2_invisible",
+     "nom": "Il n'a jamais su",
+     "palier": "or"
+    },
+    {
+     "id": "b2_telephone",
+     "nom": "Mauvais numéro",
+     "palier": "bronze"
+    },
+    {
+     "id": "b2_minute",
+     "nom": "Record du monde",
+     "palier": "bronze"
+    },
+    {
+     "id": "b2_vapeur5",
+     "nom": "Lapin à la vapeur",
+     "palier": "argent"
+    },
+    {
+     "id": "tout",
+     "nom": "Le maître du bunker",
+     "palier": "platine"
+    }
+   ]
+  }
+ ]
+}
