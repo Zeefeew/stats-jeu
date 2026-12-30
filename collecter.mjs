@@ -22,8 +22,10 @@ const FIN = minuit + JOUR; // aujourd'hui compris
 const iso = (t) => new Date(t).toISOString().slice(0, 19) + "Z";
 
 // ── APPELS ───────────────────────────────────────────────────
+let reprise = 0; // Roblox limite le rythme : après un refus 429, toutes les demandes attendent cette heure
 async function appel(chemin, corps) {
   for (let essai = 0; ; essai++) {
+    while (Date.now() < reprise) await pause(reprise - Date.now() + Math.random() * 500);
     let r, texte;
     try {
       r = await fetch(`${BASE}/analytics-query-api/${chemin}`, {
@@ -39,7 +41,8 @@ async function appel(chemin, corps) {
       continue;
     }
     if (r.status === 401 || r.status === 403) stop("Roblox refuse la clé. Vérifie la permission universe.analytics:read, le jeu choisi et la date d'expiration.");
-    if ([429, 500, 502, 503, 504].includes(r.status) && essai < 5) { await pause(1500 * 2 ** essai); continue; }
+    if (r.status === 429 && essai < 12) { reprise = Math.max(reprise, Date.now() + Math.min(60, Number(r.headers.get("retry-after")) || 5 * (essai + 1)) * 1000); continue; }
+    if ([500, 502, 503, 504].includes(r.status) && essai < 5) { await pause(1500 * 2 ** essai); continue; }
     let j;
     try { j = JSON.parse(texte); } catch { throw new Error("réponse illisible (" + r.status + ")"); }
     if (j.error) throw new Error(j.error.message ?? "erreur " + r.status);
@@ -138,10 +141,10 @@ for (const n of [7, 28, 90]) {
 
 // ── C'EST PARTI ──────────────────────────────────────────────
 const nb = taches.length;
-await Promise.all(Array.from({ length: 3 }, async () => { while (taches.length) { await taches.shift()(); await pause(150); } }));
+await Promise.all(Array.from({ length: 2 }, async () => { while (taches.length) { await taches.shift()(); await pause(400); } }));
 const rates = Object.keys(erreurs).length;
 console.log(`${nb - rates} statistiques lues sur ${nb}.`);
-for (const m of new Set(Object.values(erreurs))) console.log("  Refusé : " + m.replaceAll(String(JEU.univers), "…"));
+for (const [nom, m] of Object.entries(erreurs)) console.log(`  Refusé : ${nom} : ${m.replaceAll(String(JEU.univers), "…")}`);
 if (rates > nb * 0.6) stop("trop de statistiques manquent : l'ancienne version du site est gardée.");
 
 const clair = JSON.stringify({ maj: new Date().toISOString(), fin: iso(minuit).slice(0, 10), demo: !!process.env.DEMO, jeu: JEU, jours, technique, cohortes: cohortes.flat(), periodes, erreurs });

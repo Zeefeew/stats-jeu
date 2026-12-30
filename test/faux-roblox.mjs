@@ -25,10 +25,12 @@ function jeu(nom, dims) {
   });
   return o;
 }
+let demandes = 0;
 createServer(async (q, r) => {
   let t = ""; for await (const c of q) t += c;
   const d = JSON.parse(t || "{}"), J = 864e5;
   const rep = (code, x) => { r.writeHead(code, { "Content-Type": "application/json" }); r.end(JSON.stringify(x)); };
+  if (++demandes % 40 === 0) { r.writeHead(429, { "retry-after": "1" }); return r.end(); } // trop vite
   if (d.metric === "ClientFpsAvg") return rep(400, { done: true, error: { code: 2001, message: "Query is not available for Universe with id " + JEU.univers } }); // comme le vrai, pour un petit jeu
   const debut = Date.parse(d.startTime), fin = Math.min(Date.parse(d.endTime), Date.now()), nj = Math.round((fin - debut) / J);
   const nom = d.filter?.find((f) => f.dimension === "CustomEventName")?.values[0];
