@@ -40,7 +40,7 @@ end)
 task.wait(8) -- laisse finir le chargement
 while true do
 	total, debut, pire = 0, os.clock(), math.huge
-	task.wait(60)
+	task.wait(RunService:IsStudio() and 21 or 60)
 	remote:FireServer({
 		appareil = appareil(), ips = total / (os.clock() - debut), pire = pire == math.huge and 0 or pire,
 		memoire = game:GetService("Stats"):GetTotalMemoryUsageMb(), inactif = os.clock() - touche,
