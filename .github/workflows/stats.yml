@@ -41,6 +41,12 @@ jobs:
           EN_LIGNE: ${{ github.event_name == 'schedule' && 'https://zeefeew.github.io/stats-jeu/' || '' }}
           ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
           MOT_DE_PASSE: ${{ secrets.MOT_DE_PASSE }}
+      - name: Nouvelles adresses de fichiers à chaque version (sinon le navigateur garde les anciens)
+        run: |
+          v=${GITHUB_SHA::8}
+          sed -i "s/\"app.js\"/\"app.js?v=$v\"/; s/\"style.css\"/\"style.css?v=$v\"/" site/index.html
+          sed -i "s/propres.js\"/propres.js?v=$v\"/" site/app.js
+          grep -q "app.js?v=$v" site/index.html && grep -q "style.css?v=$v" site/index.html && grep -q "propres.js?v=$v" site/app.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
