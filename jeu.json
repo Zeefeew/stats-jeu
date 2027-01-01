@@ -139,6 +139,12 @@
      "nom": "Le roi de Jsp",
      "palier": "platine"
     }
+   ],
+   "etages": [
+    {
+     "nom": "Rez-de-chaussée",
+     "yMin": -10000
+    }
    ]
   },
   {
@@ -263,6 +269,16 @@
      "id": "tout",
      "nom": "Le maître du bunker",
      "palier": "platine"
+    }
+   ],
+   "etages": [
+    {
+     "nom": "Étage du haut",
+     "yMin": -8
+    },
+    {
+     "nom": "Sous-sol",
+     "yMin": -10000
     }
    ]
   }

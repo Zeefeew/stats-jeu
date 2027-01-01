@@ -1,7 +1,7 @@
 name: Statistiques
 on:
   schedule:
-    - cron: "17 */3 * * *" # toutes les 3 heures
+    - cron: "17 * * * *" # toutes les heures (les chiffres de Roblox : toutes les 3 heures)
   workflow_dispatch: # bouton « Run workflow »
   push:
     branches: [main]
@@ -21,9 +21,24 @@ jobs:
       url: ${{ steps.deploiement.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: Lire les statistiques et les chiffrer
+      - name: Récupérer nos propres données (dépôt privé, lecture seule)
+        uses: actions/checkout@v4
+        with:
+          repository: Zeefeew/stats-jeu-donnees
+          ssh-key: ${{ secrets.DONNEES_CLE }}
+          path: donnees
+          persist-credentials: false
+      - name: Vérifier les calculs
+        run: node --test test/analyse.test.mjs
+      - name: Nos propres statistiques
+        run: node propres.mjs donnees
+        env:
+          MOT_DE_PASSE: ${{ secrets.MOT_DE_PASSE }}
+          DIRECT_CLE: ${{ secrets.DIRECT_CLE }}
+      - name: Lire les statistiques de Roblox et les chiffrer
         run: node collecter.mjs
         env:
+          EN_LIGNE: ${{ github.event_name == 'schedule' && 'https://zeefeew.github.io/stats-jeu/' || '' }}
           ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
           MOT_DE_PASSE: ${{ secrets.MOT_DE_PASSE }}
       - uses: actions/configure-pages@v5

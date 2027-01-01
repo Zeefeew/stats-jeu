@@ -1,4 +1,5 @@
-site/stats.enc
+site/*.enc
+donnees/
 node_modules/
 *.key
 .env

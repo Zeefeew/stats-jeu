@@ -2,19 +2,23 @@
 // Lancé par GitHub (.github/workflows/stats.yml). Variables secrètes : ROBLOX_API_KEY, MOT_DE_PASSE.
 // Rien de lisible n'est écrit sur le disque ni dans les journaux.
 import { readFileSync, writeFileSync } from "node:fs";
-import { gzipSync } from "node:zlib";
-import { webcrypto as crypto } from "node:crypto";
+import { chiffrer, motDePasse, stop } from "./chiffrer.mjs";
 
 const JEU = JSON.parse(readFileSync(new URL("./jeu.json", import.meta.url), "utf8"));
 const BASE = process.env.ROBLOX_API ?? "https://apis.roblox.com"; // changé seulement par test/
 const CLE = process.env.ROBLOX_API_KEY?.trim();
-const MOT_DE_PASSE = process.env.MOT_DE_PASSE;
-const ITERATIONS = 600_000;
 const JOUR = 86_400_000;
 
-const stop = (m) => { console.error("ERREUR : " + m); process.exit(1); };
 if (!CLE) stop("le secret ROBLOX_API_KEY est vide.");
-if (!MOT_DE_PASSE || MOT_DE_PASSE.length < 14) stop("le secret MOT_DE_PASSE doit faire au moins 14 caractères.");
+motDePasse();
+
+// Roblox ne change ses chiffres que quelques fois par jour : le fichier déjà en ligne est repris s'il a moins de 2 h 45
+if (process.env.EN_LIGNE) {
+  try {
+    const f = await (await fetch(process.env.EN_LIGNE + "stats.enc", { signal: AbortSignal.timeout(20_000) })).json();
+    if (Date.now() - Date.parse(f.maj) < 165 * 60_000) { writeFileSync(new URL("./site/stats.enc", import.meta.url), JSON.stringify(f)); console.log("Chiffres de Roblox encore récents : repris du site."); process.exit(0); }
+  } catch {}
+}
 
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 const minuit = Math.floor(Date.now() / JOUR) * JOUR;
@@ -147,13 +151,4 @@ console.log(`${nb - rates} statistiques lues sur ${nb}.`);
 for (const [nom, m] of Object.entries(erreurs)) console.log(`  Refusé : ${nom} : ${m.replaceAll(String(JEU.univers), "…")}`);
 if (rates > nb * 0.6) stop("trop de statistiques manquent : l'ancienne version du site est gardée.");
 
-const clair = JSON.stringify({ maj: new Date().toISOString(), fin: iso(minuit).slice(0, 10), demo: !!process.env.DEMO, jeu: JEU, jours, technique, cohortes: cohortes.flat(), periodes, erreurs });
-
-// ── CHIFFREMENT : AES-256-GCM, clé tirée du mot de passe (PBKDF2) ──
-const sel = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
-const brut = await crypto.subtle.importKey("raw", new TextEncoder().encode(MOT_DE_PASSE), "PBKDF2", false, ["deriveKey"]);
-const cle = await crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: sel, iterations: ITERATIONS }, brut, { name: "AES-GCM", length: 256 }, false, ["encrypt"]);
-const chiffre = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, cle, gzipSync(clair));
-const b64 = (x) => Buffer.from(x).toString("base64");
-writeFileSync(new URL("./site/stats.enc", import.meta.url), JSON.stringify({ v: 1, iterations: ITERATIONS, sel: b64(sel), iv: b64(iv), donnees: b64(chiffre) }));
-console.log("site/stats.enc écrit (chiffré).");
+await chiffrer({ maj: new Date().toISOString(), fin: iso(minuit).slice(0, 10), demo: !!process.env.DEMO, jeu: JEU, jours, technique, cohortes: cohortes.flat(), periodes, erreurs }, "stats.enc");

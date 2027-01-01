@@ -55,4 +55,12 @@ th{color:var(--texte2);font-weight:500;font-size:13px}
 .medaille{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
 #bulle{position:fixed;z-index:20;pointer-events:none;background:var(--texte);color:var(--fond);border-radius:8px;padding:8px 11px;font-size:13px;max-width:280px}
 #bulle b{font-variant-numeric:tabular-nums}
+.constats{margin:0;padding-left:22px}.constats li{padding:6px 0}.constats li::marker{color:var(--texte2)}
+.carte>h3{font-size:15px;margin:0 0 10px;font-weight:600}
+.carte code{font-size:13px;overflow-wrap:anywhere}
+.partie{margin-bottom:8px;padding:11px 16px}.partie summary{cursor:pointer}.partie .bien{color:var(--bien);font-weight:600}
+.fil{list-style:none;margin:0;padding:0;font-size:14px}.fil li{display:grid;grid-template-columns:70px 90px 1fr;gap:10px;padding:4px 0;border-top:1px solid var(--trait)}.fil li:first-child{border-top:0}.fil b{font-weight:600}
+.reglages{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;margin-bottom:12px}
+.plan{max-height:560px}
+.onglets{flex-wrap:wrap}
 @media (max-width:860px){.carte{grid-column:1/-1}.tuile{grid-column:span 6}#appli{padding:16px 14px 40px}.tuile .val{font-size:24px}}

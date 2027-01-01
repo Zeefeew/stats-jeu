@@ -1,12 +1,13 @@
 // Site de stats : demande le mot de passe, déchiffre stats.enc dans le navigateur, puis dessine les pages.
+import { pagesPropres } from "./propres.js";
 const $ = (id) => document.getElementById(id);
 const octets = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0));
 const CLE_LOCALE = "stats-mdp";
-let D, periode = 28, page = "resume";
+let D, Propres = null, periode = 28, page = "resume";
 
 // ── OUVERTURE ────────────────────────────────────────────────
-async function dechiffrer(motDePasse) {
-  const r = await fetch("stats.enc", { cache: "no-store" });
+async function dechiffrer(motDePasse, fichier) {
+  const r = await fetch(fichier, { cache: "no-store" });
   if (!r.ok) throw new Error("absent");
   const f = await r.json();
   const brut = await crypto.subtle.importKey("raw", new TextEncoder().encode(motDePasse), "PBKDF2", false, ["deriveKey"]);
@@ -19,7 +20,8 @@ async function ouvrir(motDePasse, garder) {
   const bouton = $("porte").querySelector("button");
   bouton.disabled = true; $("refus").textContent = ""; bouton.textContent = "Ouverture…";
   try {
-    D = await dechiffrer(motDePasse);
+    const [roblox, propres] = await Promise.all([dechiffrer(motDePasse, "stats.enc"), dechiffrer(motDePasse, "propres.enc").catch(() => null)]);
+    D = roblox; Propres = propres;
     if (garder) localStorage.setItem(CLE_LOCALE, motDePasse);
     $("entree").hidden = true; $("appli").hidden = false;
     document.title = "Stats · " + D.jeu.nom;
@@ -185,11 +187,14 @@ const cumul = (cle, avant) => { const t = tranche(D.jours[cle], { compte: true, 
 const moy = (cle, avant, compte) => moyenne(connus(tranche(D.jours[cle], { compte, avant })));
 const serie = (nom, cle, compte) => ({ nom, points: tranche(D.jours[cle], { compte }) ?? [] });
 
+const X = pagesPropres({ el, carte, carteBarres, carteCourbe, tuile, tableau, section, entier, pct, minutes, nf, montrer, cacher, tranche, pays, propres: () => Propres, periode: () => periode });
+
 // ── PAGES ────────────────────────────────────────────────────
 const PAGES = {
   resume: ["Résumé", () => {
     const n = D.jours.NouveauxOuNon ?? {};
     return [
+      Propres?.evenements > 0 && el("div", { class: "grille", style: "margin-bottom:14px" }, X.constats()),
       ...section("", tuile("Joueurs différents", P().uniques, entier, P().uniquesAvant), tuile("Joueurs par jour", moy("DailyActiveUsers", false, true), entier, moy("DailyActiveUsers", true, true)),
         tuile("Reviennent le lendemain (D1)", retention("ForwardD1Retention"), pct, retention("ForwardD1Retention", true), { points: true }), tuile("Temps de jeu par joueur et par jour", moy("AveragePlayTimeMinutesPerDAU"), minutes, moy("AveragePlayTimeMinutesPerDAU", true)),
         tuile("Visites", cumul("Visits"), compact, cumul("Visits", true)), tuile("Heures jouées", cumul("TotalPlayTimeHours"), compact, cumul("TotalPlayTimeHours", true)),
@@ -199,6 +204,9 @@ const PAGES = {
       ...section("Qui joue", carteBarres("Pays", "", parts(P().pays, pays), entier), carteBarres("Appareils", "", parts(P().appareils), entier), carteBarres("Âge", "", parts(P().ages).sort((a, b) => (parseInt(a[0]) || 99) - (parseInt(b[0]) || 99)), entier), carteBarres("Genre", "", parts(P().genres), entier), carteBarres("Langue de Roblox", "", parts(P().langues), entier, { large: true })),
     ];
   }],
+  direct: ["En direct", X.direct],
+  temps: ["Temps de jeu", X.temps],
+  parties: ["Parties", X.parties],
   retention: ["Rétention", () => {
     const t = lignes(P().premiereSession).map(([s, v]) => [Number(s), v]).sort((a, b) => a[0] - b[0]), base = t[0]?.[1];
     const reperes = [0, 30, 60, 120, 180, 300, 600, 900, 1200, 1800].filter((s) => t.some((r) => r[0] === s));
@@ -229,11 +237,12 @@ const PAGES = {
   argent: ["Robux", () => [
     ...section("", tuile("Robux gagnés", cumul("DailyRevenue"), compact, cumul("DailyRevenue", true)), tuile("Acheteurs par jour", moy("PayingUsers", false, true), compact, moy("PayingUsers", true, true)), tuile("Joueurs qui achètent", moy("PayingUsersCVR"), pct, moy("PayingUsersCVR", true), { points: true }), tuile("Dépense par acheteur", moy("AverageRevenuePerPayingUser"), robux, moy("AverageRevenuePerPayingUser", true))),
     ...section("Détail", carteCourbe("Robux par jour", "", [serie("Robux", "DailyRevenue", true)], compact, { large: true }), carteBarres("Par produit", "Robux", parts(P().produits), compact), carteBarres("Retours grâce à la 4e vie", "Joueurs différents", lignes(P().j_revive), entier)),
+    ...X.argent(),
   ]],
   technique: ["Technique", () => {
     const T = D.technique, s = (c) => (T[c] ?? []).slice(0, 4).map((x) => ({ nom: nommer(x.nom) || "Total", points: tranche(x.points) }));
     const rien = Object.values(T).every((v) => !v?.length);
-    return [rien && el("p", { class: "avis" }, "Roblox ne fournit pas encore ces mesures pour ce jeu. Elles apparaîtront ici toutes seules dès qu'il les donnera."),
+    return [...X.technique(), el("h2", {}, "Mesures de Roblox"), rien && el("p", { class: "avis" }, "Roblox ne fournit pas encore ces mesures pour ce jeu. Elles apparaîtront ici toutes seules dès qu'il les donnera."),
       ...section("28 derniers jours au plus", carteCourbe("Joueurs en même temps (record du jour)", "", s("PeakConcurrentPlayers"), entier), carteCourbe("Plantages chez les joueurs", "Part des sessions", s("ClientCrashRate15m"), pct), carteCourbe("Images par seconde des joueurs", "", s("ClientFpsAvg"), entier), carteCourbe("Mémoire des joueurs", "Mo", s("ClientMemoryUsageAvg"), entier),
         carteCourbe("Vitesse des serveurs", "60 = parfait", s("ServerFrameRateAvg"), entier), carteCourbe("Mémoire des serveurs", "Mo", s("MemoryUsageAvg"), entier), carteCourbe("Plantages des serveurs", "", s("ServerCrashCount"), entier), carteCourbe("Signalements", "", [serie("Signalements", "TotalAbuseReports", true)], entier))];
   }],
@@ -265,6 +274,7 @@ function niveau(nom) {
       carteBarres("Taille des équipes", "Joueurs présents au lancement", lignes(p.n_taille, nom).sort((a, b) => parseInt(a[0]) - parseInt(b[0])).map(([t, v]) => [t, v]), entier),
       carteBarres("Ce que font les joueurs", "Joueurs qui l'ont fait au moins une fois", lignes(p.j_action, nom).sort((a, b) => b[1] - a[1]).map(([a, v]) => [a, v, [["Nombre de fois", entier(valeur(p.s_action, nom, a))]]]), entier),
       carteCourbe("Par jour", "", [{ nom: "Parties", points: tranche(D.jours.JeuPartie?.[nom], { compte: true }) ?? [] }, { nom: "Morts", points: tranche(D.jours.JeuMort?.[nom], { compte: true }) ?? [] }], entier, { large: true })),
+    ...X.niveau(nom),
   ];
 }
 
@@ -273,7 +283,7 @@ function dessiner() {
   cacher();
   const moyenJour = moy("DailyActiveUsers", false, true) ?? 0;
   $("appli").replaceChildren(
-    el("header", { class: "haut" }, el("h1", {}, D.jeu.nom), el("div", { class: "petit" }, "Mis à jour le " + new Date(D.maj).toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short" }) + " · ", el("button", { class: "lien", type: "button", onclick: () => { localStorage.removeItem(CLE_LOCALE); location.reload(); } }, "Se déconnecter"))),
+    el("header", { class: "haut" }, el("h1", {}, D.jeu.nom), el("div", { class: "petit" }, "Mis à jour le " + new Date(Propres?.maj ?? D.maj).toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short" }) + " · ", el("button", { class: "lien", type: "button", onclick: () => { localStorage.removeItem(CLE_LOCALE); location.reload(); } }, "Se déconnecter"))),
     el("div", { class: "barre" }, el("nav", { class: "onglets", "aria-label": "Pages" }, Object.entries(PAGES).map(([k, [nom]]) => el("button", { type: "button", "aria-current": k === page ? "page" : null, onclick: () => { page = k; location.hash = encodeURIComponent(k); dessiner(); scrollTo(0, 0); } }, nom))),
       el("div", { class: "choix", role: "group", "aria-label": "Période" }, [7, 28, 90].map((n) => el("button", { type: "button", "aria-pressed": String(n === periode), onclick: () => { periode = n; dessiner(); } }, n + " jours")))),
     ...[D.demo && el("p", { class: "avis" }, "Démonstration : tous ces chiffres sont inventés."), !D.demo && moyenJour < 100 && el("p", { class: "avis" }, "Moins de 100 joueurs par jour : les pourcentages bougent beaucoup pour un seul joueur. À lire avec prudence.")].filter(Boolean),
