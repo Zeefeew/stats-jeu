@@ -5,6 +5,7 @@
 -- Ne renomme pas un événement déjà en ligne : le site le cherche par son nom.
 local AnalyticsService = game:GetService("AnalyticsService")
 local RunService       = game:GetService("RunService")
+local Journal          = require(script.Parent:WaitForChild("Journal")) -- nos propres statistiques reçoivent les mêmes événements
 
 local Stats = {}
 local LIEUX = { [105832139375732] = "Menu", [136427446700497] = "Niveau 1", [122693459142891] = "Niveau 2" }
@@ -13,6 +14,8 @@ local CLES = { Enum.AnalyticsCustomFieldKeys.CustomField01.Name, Enum.AnalyticsC
 
 -- Jamais d'erreur : une statistique ratée ne doit pas casser le jeu
 function Stats.noter(joueur, evenement, valeur, ...)
+	local bon, souci = pcall(Journal.noter, joueur, evenement, valeur, ...)
+	if not bon then warn("[Journal]", souci) end
 	local champs = {}
 	for i, cle in ipairs(CLES) do
 		local v = select(i, ...)
